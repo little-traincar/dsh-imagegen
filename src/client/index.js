@@ -14,6 +14,7 @@ export { PLUGIN_INJECT as inject }
 export function apply(ctx) {
 
   const form = ctx.configForms.get(IMAGEGEN_NS)
+  const describe = ctx.configForms.describe()
   const t = ctx.locale.bind(COPY_NS)
 
   ctx.effect(
@@ -27,6 +28,9 @@ export function apply(ctx) {
         getSnapshot: () => form.getSnapshot(),
         subscribe: (listener) => form.subscribe(listener),
       },
+      // ConfigFormSnapshot redacts secrets; describe() is the public view
+      // that also carries each secret slot set/unset presence.
+      imagegenDescribe: describe,
     },
 
     save: (ops) => form.mutate(ops),

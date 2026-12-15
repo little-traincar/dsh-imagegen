@@ -6,7 +6,7 @@ Image generation plugin for DeepSeek Harness. Registers the `generate_image` too
 
 ## Features
 
-- **Inline images** — generated images are attached to the conversation and render directly in chat (plus a same-origin `/imagegen/<file>` link as a fallback).
+- **Inline images** — generated images are attached to the conversation and render directly in chat.
 - **User-configurable model** — every channel's model id is yours to fill in, in Settings. Aliases and per-call overrides included.
 - **Open provider table** — built-in Doubao Seedream and Aliyun qwen, plus any OpenAI-compatible `/images/generations` endpoint: gateways, relays, or local deployments (Ollama / vLLM / SD-WebUI / ComfyUI).
 - **Watermark-free** — `watermark: false` is sent by default; the switch exists for the models that reject the field.
@@ -15,7 +15,7 @@ Image generation plugin for DeepSeek Harness. Registers the `generate_image` too
 - **Saved to disk** — every image is written to `outDir` before it is returned.
 - **Several candidates in one call** — channels that declare `supportsN` produce multiple images from a single request.
 - **Partial failures survive** — if some of the requested images fail, the successful ones are kept and the failures are listed.
-- **Requires DSH 0.2.x** (0.2.0-rc.2 / 0.2.1-alpha.1).
+- **Requires DSH 0.3.x** (tested on 0.3.0-rc.2).
 
 ## Installation
 

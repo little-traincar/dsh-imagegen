@@ -1,7 +1,7 @@
 {
   "name": "@little-traincar/dsh-imagegen",
-  "version": "0.4.1",
-  "description": "Image generation tool for DeepSeek Harness 0.2.x — provider-table driven (Doubao Seedream / Aliyun qwen / any OpenAI-compatible gateway / local deployments), user-configurable model per channel, watermark-free, inline in-chat display.",
+  "version": "0.5.0",
+  "description": "Image generation tool for DeepSeek Harness 0.3.x — provider-table driven (Doubao Seedream / Aliyun qwen / any OpenAI-compatible gateway / local deployments), user-configurable model per channel, watermark-free, inline in-chat display.",
   "license": "MIT",
   "publishConfig": {
     "access": "public"
@@ -22,14 +22,17 @@
     "LICENSE"
   ],
   "peerDependencies": {
-    "@deepseek-ai/cordis": "~4.0.4",
-    "@deepseek-ai/dsh-tools": "^0.2.0-rc.2",
-    "@deepseek-ai/schemastery": "~3.18.4"
+    "@deepseek-ai/cordis": "~4.2.0",
+    "@deepseek-ai/dsh-tools": "^0.3.0-rc.2",
+    "@deepseek-ai/schemastery": "~3.20.0"
+  },
+  "engines": {
+    "dsh": "^0.3.0-rc.2"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "~4.0.4",
-    "@deepseek-ai/dsh-tools": "^0.2.0-rc.2",
-    "@deepseek-ai/schemastery": "~3.18.4"
+    "@deepseek-ai/cordis": "~4.2.0",
+    "@deepseek-ai/dsh-tools": "^0.3.0-rc.2",
+    "@deepseek-ai/schemastery": "~3.20.0"
   },
   "dsh": {
     "bundle": {
@@ -42,12 +45,6 @@
         "@deepseek-ai/dsh-client-ui-settings",
         "@deepseek-ai/dsh-client-ui-slots"
       ]
-    },
-    "compatibility": {
-      "dshReleases": {
-        "0.2.0-rc.2": "compatible",
-        "0.2.1-alpha.1": "compatible"
-      }
     }
   },
   "scripts": {

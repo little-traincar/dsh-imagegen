@@ -61,6 +61,14 @@ export function isConfigured(snapshot, path) {
   return hasNonEmpty(snapshot.base, path) || hasNonEmpty(snapshot.user, path) || hasNonEmpty(snapshot.value, path)
 }
 
+/** Whether the settings mirror reports a schema-declared secret slot as set. */
+export function isSecretSet(secrets, path) {
+  if (!Array.isArray(secrets)) return false
+  return secrets.some((secret) => secret?.set === true
+    && Array.isArray(secret.path)
+    && secret.path.join('.') === path)
+}
+
 function hasNonEmpty(root, path) {
   const value = pathValue(root, path)
   return typeof value === 'string' && value.trim() !== ''

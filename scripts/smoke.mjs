@@ -163,6 +163,11 @@ const result = await tool.execute({ prompt: '一张测试海报' }, { signal: un
 check('生成结果落盘 1 张', result.images.length === 1, JSON.stringify(result).slice(0, 200))
 check('结果 provider/model 正确', result.provider === 'relay' && result.model === 'gpt-image-1')
 check('落盘文件真实存在', await readFile(result.images[0].path).then(() => true, () => false))
+const renderedResultText = tool.output.render({}, result).filter((block) => block.type === 'text').map((block) => block.text).join('\n')
+const markdownImagePath = result.images[0].path.replaceAll('\\', '/')
+check('render 输出可被 DSH 改写的绝对路径 Markdown 图片',
+  renderedResultText.includes('](<' + markdownImagePath + '>)') && !renderedResultText.includes('/imagegen/'),
+  renderedResultText.slice(-240))
 const sent = JSON.parse(seenRequest.init.body)
 check('请求体 model/prompt/size', sent.model === 'gpt-image-1' && typeof sent.prompt === 'string' && sent.size === '1024x1024', JSON.stringify(sent).slice(0, 200))
 check('请求体 n=1', sent.n === 1)
@@ -289,8 +294,30 @@ const configForm = {
   subscribe: () => () => {},
   mutate: async (operations) => { mutations.push(operations); return true },
 }
+const describeSnapshot = {
+  status: 'ready',
+  view: {
+    namespaces: [{
+      ns: 'imagegen',
+      secrets: [
+        { path: ['apiKeys', 'doubao'], set: true },
+        { path: ['apiKeys', 'qwen'], set: false },
+      ],
+    }],
+    writable: true,
+  },
+}
+const describeFace = {
+  getSnapshot: () => describeSnapshot,
+  subscribe: () => () => {},
+  ensure: async () => {},
+  acceptView: () => {},
+}
 const fakeClientCtx = {
-  configForms: { get: (entryId) => (entryId === 'imagegen' ? configForm : undefined) },
+  configForms: {
+    get: (entryId) => (entryId === 'imagegen' ? configForm : undefined),
+    describe: () => describeFace,
+  },
   locale: { bind: () => (key) => key, register: () => {} },
   slots: {
     inject: (name, callback) => callback(),
@@ -307,10 +334,13 @@ check('注册 tool.call.toolview=generate_image', slotRegistrations.some((row) =
 const cardSlot = slotRegistrations.find((row) => row.name === 'settings.section')
 const face = cardSlot.face()
 check('注入面含 save/discard/hooks',
-  typeof face.save === 'function' && typeof face.discard === 'function' && face.hooks.imagegenCard !== undefined)
+  typeof face.save === 'function' && typeof face.discard === 'function'
+  && face.hooks.imagegenCard !== undefined && face.hooks.imagegenDescribe === describeFace)
+const tSeen = []
 const cardElement = cardSlot.component({
-  t: (key) => key,
+  t: (key) => { tSeen.push(key); return key },
   useImagegenCard: (selector) => selector(snapshot),
+  useImagegenDescribe: (selector) => selector(describeSnapshot),
   save: face.save,
   discard: face.discard,
 })
@@ -320,6 +350,9 @@ check('卡片包含模型组', cardJson.includes('modelsTitle'), '')
 check('卡片包含内置通道组', cardJson.includes('builtinTitle'), '')
 check('卡片包含自定义通道组', cardJson.includes('customTitle'), '')
 check('卡片渲染出模型输入行', cardJson.includes('imagegen-model-doubao'), '')
+check('密钥存在状态取自 describe.secrets（不依赖已脱敏的 value/user）',
+  tSeen.includes('configured') && tSeen.includes('unconfigured'),
+  tSeen.filter((key) => key === 'configured' || key === 'unconfigured').join(','))
 
 await face.save([
   { op: 'set', path: ['apiKeys', 'doubao'], value: 'ark-xxx' },

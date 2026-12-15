@@ -189,6 +189,10 @@ const rendered = registrations[0].output.render({}, {
 check('render 产出 text + image 内容块',
   rendered.some((block) => block.type === 'text') && rendered.some((block) => block.type === 'image' && block.attachment?.attachmentId === 'att-1'),
   JSON.stringify(rendered.map((block) => block.type)))
+const renderedText = rendered.filter((block) => block.type === 'text').map((block) => block.text).join('\n')
+check('render 输出绝对路径 Markdown 图片（Desktop dsh-app 可解析）',
+  renderedText.includes('![a.png](<C:/x/a.png>)') && !renderedText.includes('/imagegen/'),
+  renderedText.slice(-240))
 check('内联路由已注册到 webServer',
   registeredRoutes.length === 1 && registeredRoutes[0].path === '/imagegen',
   JSON.stringify(registeredRoutes.map((route) => route.path)))

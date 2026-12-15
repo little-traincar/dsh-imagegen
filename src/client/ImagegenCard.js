@@ -10,11 +10,19 @@ import {
   draftFromSnapshot,
   emptyDrafts,
   IMAGEGEN_FIELDS,
+  IMAGEGEN_NS,
   isConfigured,
   isOverridden,
+  isSecretSet,
   modelAliasRows,
   modelOf,
 } from './imagegen-card-core.js'
+
+const EMPTY_DESCRIBE = { view: undefined }
+
+function useEmptyDescribe(selector) {
+  return selector(EMPTY_DESCRIBE)
+}
 
 const cardStyles = {
   card: {
@@ -104,6 +112,9 @@ export function ImagegenCard(props) {
   const { t } = props
 
   const snapshot = props.useImagegenCard((value) => value)
+  const useImagegenDescribe = props.useImagegenDescribe ?? useEmptyDescribe
+  const describeSnapshot = useImagegenDescribe((value) => value)
+  const secretStates = describeSnapshot?.view?.namespaces?.find((row) => row.ns === IMAGEGEN_NS)?.secrets ?? []
 
   const [drafts, setDrafts] = useState(emptyDrafts)
   const [modelsDraft, setModelsDraft] = useState('')
@@ -140,7 +151,7 @@ export function ImagegenCard(props) {
     const spec = IMAGEGEN_FIELDS.find((field) => field.path === path)
     const copy = FIELD_COPY[path]
     const secret = spec.kind === 'secret'
-    const configured = secret && isConfigured(snapshot, path)
+    const configured = secret && (isSecretSet(secretStates, path) || isConfigured(snapshot, path))
     const overridden = isOverridden(snapshot, path)
     const text = draftOf(path)
 
