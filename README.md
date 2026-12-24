@@ -15,7 +15,7 @@ Image generation plugin for DeepSeek Harness. Registers the `generate_image` too
 - **Saved to disk** — every image is written to `outDir` before it is returned.
 - **Several candidates in one call** — channels that declare `supportsN` produce multiple images from a single request.
 - **Partial failures survive** — if some of the requested images fail, the successful ones are kept and the failures are listed.
-- **Requires DSH 0.3.x** (tested on 0.3.0-rc.2).
+- **Supports DSH 0.3.x and 0.4.0-alpha.1** (tested on 0.3.0-rc.2 and 0.4.0-alpha.1).
 
 ## Installation
 
